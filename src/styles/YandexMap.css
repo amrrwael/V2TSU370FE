@@ -1,0 +1,117 @@
+.yandex-map-container {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+  
+  .map-instructions {
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 4px;
+    border-left: 4px solid #007bff;
+  }
+  
+  .map-instructions p {
+    margin: 5px 0;
+  }
+  
+  .map-instructions .help-text {
+    font-size: 0.9em;
+    color: #6c757d;
+  }
+  
+  .interactive-map-container {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    overflow: hidden;
+    margin-bottom: 15px;
+  }
+  
+  .map-loading {
+    padding: 20px;
+    text-align: center;
+    background-color: #f8f9fa;
+    border: 1px dashed #dee2e6;
+    border-radius: 4px;
+    color: #6c757d;
+    margin-bottom: 15px;
+  }
+  
+  .map-error {
+    padding: 20px;
+    text-align: center;
+    background-color: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 4px;
+    color: #721c24;
+    margin-bottom: 15px;
+  }
+  
+  .coordinate-display {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+  
+  .coordinate-field {
+    flex: 1;
+  }
+  
+  .coordinate-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #495057;
+  }
+  
+  .coordinate-field input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  
+  .coordinate-field input:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+  
+  .address-field {
+    margin-bottom: 15px;
+  }
+  
+  .address-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #495057;
+  }
+  
+  .address-field input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+  }
+  
+  .address-field input:focus {
+    outline: none;
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  }
+  
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .coordinate-display {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .interactive-map-container {
+      height: 300px !important;
+    }
+  }

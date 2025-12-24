@@ -1,0 +1,142 @@
+/* src/styles/design-system.css */
+:root {
+  /* Updated color system with new theme - Light Mode: #FFFFFF, #0060E6 */
+  /* Primary Colors - Blue Theme */
+  --primary-50: #e6f2ff;
+  --primary-100: #cce5ff;
+  --primary-200: #99ccff;
+  --primary-300: #66b3ff;
+  --primary-400: #3399ff;
+  --primary-500: #0060e6;
+  --primary-600: #0054cc;
+  --primary-700: #0048b3;
+  --primary-800: #003c99;
+  --primary-900: #003080;
+
+  /* Neutral Colors */
+  --white: #ffffff;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+
+  /* Semantic Colors */
+  --success-500: #10b981;
+  --success-600: #059669;
+  --success-100: #d1fae5;
+  --success-800: #065f46;
+  --warning-500: #f59e0b;
+  --error-500: #ef4444;
+  --error-600: #dc2626;
+  --error-100: #fee2e2;
+  --error-300: #fca5a5;
+  --error-800: #991b1b;
+  --info-500: #3b82f6;
+
+  /* Background & Surface */
+  --bg-primary: var(--white);
+  --bg-secondary: var(--gray-50);
+  --bg-tertiary: var(--gray-100);
+  --surface-01: var(--white);
+  --surface-02: var(--gray-50);
+  --surface-03: var(--gray-100);
+
+  /* Text Colors */
+  --text-primary: var(--gray-900);
+  --text-secondary: var(--gray-700);
+  --text-tertiary: var(--gray-600);
+  --text-inverse: var(--white);
+
+  /* Border & Divider */
+  --border-light: var(--gray-200);
+  --border-medium: var(--gray-300);
+  --border-heavy: var(--gray-400);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-700) 100%);
+  --gradient-surface: linear-gradient(135deg, var(--white) 0%, var(--gray-50) 100%);
+  --gradient-glow: linear-gradient(135deg, var(--primary-100) 0%, var(--primary-50) 100%);
+
+  /* Typography */
+  --font-family: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "SF Mono", "Fira Code", monospace;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+
+  /* Transitions */
+  --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Z-index */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal: 1040;
+  --z-popover: 1050;
+  --z-tooltip: 1060;
+}
+
+/* Updated dark theme with new colors: #17191C, #5398F9, #434951 */
+[data-theme="dark"] {
+  --bg-primary: #17191c;
+  --bg-secondary: #1f2125;
+  --bg-tertiary: #2a2c31;
+  --surface-01: #1f2125;
+  --surface-02: #2a2c31;
+  --surface-03: #434951;
+
+  --primary-500: #5398f9;
+  --primary-600: #4189e8;
+  --primary-700: #3078d6;
+  --primary-800: #2568c4;
+  --primary-900: #1a58b2;
+  --primary-100: #1a2c4a;
+  --primary-50: #0f1929;
+
+  --text-primary: var(--white);
+  --text-secondary: #e0e2e7;
+  --text-tertiary: #a8adb8;
+  --text-inverse: #17191c;
+
+  --border-light: #2a2c31;
+  --border-medium: #434951;
+  --border-heavy: #5a5e68;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.6), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6), 0 4px 6px -4px rgb(0 0 0 / 0.5);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.6), 0 8px 10px -6px rgb(0 0 0 / 0.5);
+
+  --gradient-surface: linear-gradient(135deg, #1f2125 0%, #17191c 100%);
+  --gradient-glow: linear-gradient(135deg, #2a3a52 0%, #1a2c4a 100%);
+}
