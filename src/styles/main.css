@@ -58,12 +58,13 @@
 }
 
 .brand-logo {
-  height: 60px;       /* adjust as needed */
+  height: 60px;
   width: auto;
 }
 .brand-text {
   margin-left: 8px;
   font-weight: 600;
+  color: #4D7ABD;
 }
 
 .spacer {

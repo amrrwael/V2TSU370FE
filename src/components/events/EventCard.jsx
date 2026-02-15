@@ -1,6 +1,8 @@
 // src/components/events/EventCard.jsx
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { trackingService } from '../../Services/tracking';
+import { useAuth } from '../../context/AuthContext';
 import { formatDate, truncateText, formatEventType } from '../../utils/formatters';
 import { MarkdownRenderer } from '../common/MarkdownEditor';
 
@@ -58,8 +60,18 @@ const Icons = {
 
 export const EventCard = ({ event }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const handleClick = () => {
+    // Track the event click before navigation
+    if (user) {
+      trackingService.trackEventClick(event, user.id, {
+        source: 'event_card',
+        page_location: window.location.pathname,
+      });
+    }
+    
+    // Navigate to event details
     navigate(`/events/${event.eventId || event.id}`);
   };
 

@@ -1,8 +1,32 @@
 import React from 'react';
+import { useAuth } from '../../context/AuthContext';
+import { trackingService } from '../../Services/tracking'; // ADD THIS IMPORT
 import './ShopItemCard.css';
 
 export default function ShopItemCard({ item, onSelect }) {
+  const { user } = useAuth(); // ADD THIS
+
   const handleClick = () => {
+    // ADD THIS TRACKING CODE
+    console.log('Tracking shop item click:', item.name); // For debugging
+    
+    if (user) {
+      trackingService.trackShopItemClick(item, user.userId, {
+        source: 'shop_item_card',
+        page_location: window.location.pathname,
+      });
+    } else {
+      trackingService.trackEvent('shop_item_clicked_anonymous', {
+        item_id: item.id,
+        item_name: item.name,
+        item_price: item.price,
+        item_category: item.category,
+        in_stock: item.stock > 0,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    
+    // Call the original onSelect handler
     if (onSelect) {
       onSelect(item);
     }

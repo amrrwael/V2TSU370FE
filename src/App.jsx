@@ -20,11 +20,13 @@ import ManageEventPage from './pages/Events/ManageEventPage';
 import Notifications from './components/Notification/Notification';
 import PWARegistration from './components/common/PWARegistration';
 import SurveyFeedback from './pages/Survey/SurveyFeedback';
-
-
-// No CSS import needed here anymore - it's imported in main.jsx
+import { trackingService } from './Services/tracking';
 
 export default function App() {
+  // Initialize PostHog
+  React.useEffect(() => {
+    trackingService.init();
+  }, []);
   return (
     <AuthProvider>
       <Layout>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { trackingService } from '../../Services/tracking';
 import { shopService } from '../../Services/api';
 import './Shop.css';
 
@@ -38,12 +39,49 @@ const Icons = {
   )
 };
 
-// Shop Item Card Component
+// Shop Item Card Component - FIXED TRACKING
 const ShopItemCard = ({ item, onSelect }) => {
+  const { user } = useAuth();
   const defaultImage = "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
 
+  const handleClick = () => {
+    // DEBUG: Log the item to see what we're working with
+    console.log('🛒 Item clicked:', item);
+    console.log('🛒 Item name:', item.name);
+    
+    // Track the shop item click - FIXED: Use trackEvent directly to ensure properties
+    if (user) {
+      // Use trackEvent instead of trackShopItemClick to have full control
+      trackingService.trackEvent('shop_item_clicked', {
+        item_id: item.id,
+        item_name: item.name,  // This will definitely be included
+        item_price: item.price,
+        item_category: item.category || 'uncategorized',
+        in_stock: item.stock > 0,
+        user_id: user.userId,
+        source: 'shop_item_card',
+        page_location: window.location.pathname,
+        timestamp: new Date().toISOString(),
+      });
+    } else {
+      trackingService.trackEvent('shop_item_clicked_anonymous', {
+        item_id: item.id,
+        item_name: item.name,
+        item_price: item.price,
+        item_category: item.category || 'uncategorized',
+        in_stock: item.stock > 0,
+        timestamp: new Date().toISOString(),
+      });
+    }
+    
+    // Call the original onSelect
+    if (onSelect) {
+      onSelect(item);
+    }
+  };
+
   return (
-    <div className="shop-item-card" onClick={() => onSelect(item)}>
+    <div className="shop-item-card" onClick={handleClick}>
       <div className="shop-item-image-container">
         {item.imageUrl ? (
           <img
@@ -73,24 +111,38 @@ const ShopItemCard = ({ item, onSelect }) => {
         <div className="shop-item-description">
           {item.description || "No description provided"}
         </div>
-
       </div>
     </div>
   );
 };
 
-// Shop Item Detail Component
+// Shop Item Detail Component - FIXED TRACKING
 const ShopItemDetail = ({ item, userCoins, onBack, onPurchaseSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState('success');
   const [modalMessage, setModalMessage] = useState('');
-  const { token } = useAuth();
+  const { token, user } = useAuth();
 
   const defaultImage = "https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
   
   const canPurchase = userCoins >= item.price;
+
+  // Track item detail view - FIXED
+  useEffect(() => {
+    if (item && user) {
+      console.log('👁️ Item detail viewed:', item.name);
+      trackingService.trackEvent('shop_item_detail_viewed', {
+        item_id: item.id,
+        item_name: item.name,
+        item_price: item.price,
+        item_category: item.category || 'uncategorized',
+        user_id: user.userId,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }, [item, user]);
 
   const handlePurchase = async () => {
     try {
@@ -99,6 +151,17 @@ const ShopItemDetail = ({ item, userCoins, onBack, onPurchaseSuccess }) => {
 
       // Purchase the item with quantity 1
       const result = await shopService.buyItem(item.id, 1, token);
+      
+      // Track successful purchase - FIXED
+      console.log('✅ Item purchased:', item.name);
+      trackingService.trackEvent('shop_item_purchased', {
+        item_id: item.id,
+        item_name: item.name,
+        quantity: 1,
+        total_cost: item.price,
+        user_id: user?.userId,
+        timestamp: new Date().toISOString(),
+      });
       
       // Show success modal
       setModalType('success');
@@ -110,6 +173,18 @@ const ShopItemDetail = ({ item, userCoins, onBack, onPurchaseSuccess }) => {
         onPurchaseSuccess(result.newBalance);
       }
     } catch (err) {
+      // Track failed purchase - FIXED
+      console.log('❌ Purchase failed:', item.name, err.message);
+      trackingService.trackEvent('shop_item_purchase_failed', {
+        item_id: item.id,
+        item_name: item.name,
+        quantity: 1,
+        total_cost: item.price,
+        user_id: user?.userId,
+        error: err.message,
+        timestamp: new Date().toISOString(),
+      });
+      
       setModalType('error');
       setModalMessage(err.message || 'Failed to purchase item');
       setShowModal(true);
@@ -166,7 +241,6 @@ const ShopItemDetail = ({ item, userCoins, onBack, onPurchaseSuccess }) => {
               {item.description || "No description provided."}
             </div>
           </div>
-
 
           <div className="purchase-section">
             <div className="purchase-header">

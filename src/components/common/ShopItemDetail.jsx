@@ -1,14 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; // Add useEffect
 import { useAuth } from '../../context/AuthContext';
 import { shopService } from '../../Services/api';
+import { trackingService } from '../../Services/tracking';
 import './ShopItemDetail.css';
 
 export default function ShopItemDetail({ item, userCoins, onBack, onPurchaseSuccess }) {
-  const { token, updateUserCoinBalance } = useAuth();  // Get updateUserCoinBalance from context
+  const { token, updateUserCoinBalance, user } = useAuth();
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  // ADD THIS useEffect to track when user views item details
+  useEffect(() => {
+    if (item && user) {
+      console.log('Tracking item detail view:', item.name); // For debugging
+      trackingService.trackEvent('shop_item_detail_viewed', {
+        item_id: item.id,
+        item_name: item.name,
+        item_price: item.price,
+        item_category: item.category,
+        user_id: user.userId,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }, [item, user]);
 
   const handleQuantityChange = (e) => {
     const value = parseInt(e.target.value) || 1;
@@ -41,21 +57,41 @@ export default function ShopItemDetail({ item, userCoins, onBack, onPurchaseSucc
 
       const result = await shopService.buyItem(token, buyData);
       
+      // ADD THIS purchase tracking
+      console.log('Tracking successful purchase:', item.name);
+      trackingService.trackEvent('shop_item_purchased', {
+        item_id: item.id,
+        item_name: item.name,
+        quantity: quantity,
+        total_cost: totalCost,
+        user_id: user.userId,
+        timestamp: new Date().toISOString(),
+      });
+      
       setSuccess(`Successfully purchased ${quantity} ${item.name}(s)!`);
       
-      // Update user's coin balance in context
       const newBalance = userCoins - totalCost;
       updateUserCoinBalance(newBalance);
       
-      // Call onPurchaseSuccess if provided
       if (onPurchaseSuccess) {
         onPurchaseSuccess(newBalance);
       }
       
-      // Reset form
       setQuantity(1);
     } catch (err) {
       setError(err.message || 'Failed to complete purchase');
+      
+      // ADD THIS failed purchase tracking
+      console.log('Tracking failed purchase:', item.name);
+      trackingService.trackEvent('shop_item_purchase_failed', {
+        item_id: item.id,
+        item_name: item.name,
+        quantity: quantity,
+        total_cost: totalCost,
+        user_id: user.userId,
+        error: err.message,
+        timestamp: new Date().toISOString(),
+      });
     } finally {
       setLoading(false);
     }
