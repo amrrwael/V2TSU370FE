@@ -63,6 +63,46 @@ class TrackingService {
     posthog.capture('shop_item_clicked', properties);
   }
 
+   trackVolunteerApplication(event, userId, applicationId, status = 'submitted', metadata = {}) {
+    const properties = {
+      event_id: event.eventId,
+      event_title: event.title,
+      event_type: event.type,
+      application_id: applicationId,
+      application_type: 'volunteer',
+      status: status,
+      user_id: userId,
+      timestamp: new Date().toISOString(),
+      ...metadata
+    };
+
+    posthog.capture('volunteer_application_submitted', properties);
+    
+    if (import.meta.env.DEV) {
+      console.log('Tracked volunteer application:', properties);
+    }
+  }
+
+   trackAttendeeRegistration(event, userId, applicationId, status = 'submitted', metadata = {}) {
+    const properties = {
+      event_id: event.eventId,
+      event_title: event.title,
+      event_type: event.type,
+      application_id: applicationId,
+      application_type: 'attendee',
+      status: status,
+      user_id: userId,
+      timestamp: new Date().toISOString(),
+      ...metadata
+    };
+
+    posthog.capture('attendee_registration_submitted', properties);
+    
+    if (import.meta.env.DEV) {
+      console.log('Tracked attendee registration:', properties);
+    }
+  }
+
   // Track page views
   trackPageView(pageName, properties = {}) {
     posthog.capture('$pageview', {

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../Services/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { MarkdownRenderer } from '../../components/common/MarkdownEditor.jsx';
+import { trackingService } from '../../Services/tracking.js';
 
 export default function EventDetails() {
   const { eventId } = useParams();
@@ -246,13 +247,12 @@ export default function EventDetails() {
   const handleVolunteerSubmit = async (e) => {
     e.preventDefault();
     setVolunteerLoading(true);
-    setError(''); // Clear any previous errors
+    setError('');
     
     try {
-      // If there's a volunteer survey, use the survey endpoint
-      // Otherwise, use the simple request endpoint
+      let applicationId = null;
+      
       if (volunteerSurvey && volunteerSurvey.questions && volunteerSurvey.questions.length > 0) {
-        // Validate that all questions have answers
         const unansweredQuestions = volunteerSurvey.questions.filter(q => 
           !volunteerAnswers[q.questionId] || volunteerAnswers[q.questionId].trim() === ''
         );
@@ -266,49 +266,48 @@ export default function EventDetails() {
           Content: content
         }));
         
-        try {
-          const response = await apiFetch('/api/Volunteer/apply', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              EventId: event.eventId,
-              Answers: answers
-            })
-          });
-          
-          // If we get here, the request was successful
-          // response is already the parsed data, not the Response object
-        } catch (apiError) {
-          // Handle API errors
-          throw new Error(apiError.message || 'Failed to submit volunteer application');
-        }
+        const response = await apiFetch('/api/Volunteer/apply', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            EventId: event.eventId,
+            Answers: answers
+          })
+        });
+        
+        // Extract applicationId from response if available
+        applicationId = response?.applicationId || response?.id;
       } else {
-        // No survey questions, use simple request
-        try {
-          const response = await apiFetch('/api/Volunteer/request', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              EventId: event.eventId
-            })
-          });
-          
-          // If we get here, the request was successful
-          // response is already the parsed data, not the Response object
-        } catch (apiError) {
-          // Handle API errors
-          throw new Error(apiError.message || 'Failed to submit volunteer request');
-        }
+        const response = await apiFetch('/api/Volunteer/request', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            EventId: event.eventId
+          })
+        });
+        
+        applicationId = response?.applicationId || response?.id;
       }
       
+      // TRACK THE VOLUNTEER APPLICATION
+      trackingService.trackVolunteerApplication(
+        event,
+        user.userId,
+        applicationId,
+        'submitted',
+        {
+          has_survey: volunteerSurvey?.questions?.length > 0,
+          survey_questions_count: volunteerSurvey?.questions?.length || 0
+        }
+      );
+      
       setVolunteerSuccess(true);
-      // Refresh user applications
       setTimeout(() => {
         setRefreshApplications(prev => prev + 1);
         setShowVolunteerModal(false);
@@ -318,6 +317,15 @@ export default function EventDetails() {
     } catch (err) {
       console.error('Volunteer submission error:', err);
       setError(err.message || 'Failed to submit volunteer application. Please try again.');
+      
+      // TRACK FAILED APPLICATION
+      trackingService.trackEvent('volunteer_application_failed', {
+        event_id: event.eventId,
+        event_title: event.title,
+        user_id: user.userId,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
     } finally {
       setVolunteerLoading(false);
     }
@@ -326,13 +334,12 @@ export default function EventDetails() {
   const handleAttendeeSubmit = async (e) => {
     e.preventDefault();
     setAttendeeLoading(true);
-    setError(''); // Clear any previous errors
+    setError('');
     
     try {
-      // If there's an attendee survey, use the survey endpoint
-      // Otherwise, use the simple request endpoint
+      let applicationId = null;
+      
       if (attendeeSurvey && attendeeSurvey.questions && attendeeSurvey.questions.length > 0) {
-        // Validate that all questions have answers
         const unansweredQuestions = attendeeSurvey.questions.filter(q => 
           !attendeeAnswers[q.questionId] || attendeeAnswers[q.questionId].trim() === ''
         );
@@ -346,49 +353,47 @@ export default function EventDetails() {
           Content: content
         }));
         
-        try {
-          const response = await apiFetch('/api/Attendee/request-with-survey', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              EventId: event.eventId,
-              Answers: answers
-            })
-          });
-          
-          // If we get here, the request was successful
-          // response is already the parsed data, not the Response object
-        } catch (apiError) {
-          // Handle API errors
-          throw new Error(apiError.message || 'Failed to submit attendee request');
-        }
+        const response = await apiFetch('/api/Attendee/request-with-survey', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            EventId: event.eventId,
+            Answers: answers
+          })
+        });
+        
+        applicationId = response?.applicationId || response?.id;
       } else {
-        // No survey questions, use simple request
-        try {
-          const response = await apiFetch('/api/Attendee/request', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            },
-            body: JSON.stringify({
-              EventId: event.eventId
-            })
-          });
-          
-          // If we get here, the request was successful
-          // response is already the parsed data, not the Response object
-        } catch (apiError) {
-          // Handle API errors
-          throw new Error(apiError.message || 'Failed to submit attendee request');
-        }
+        const response = await apiFetch('/api/Attendee/request', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            EventId: event.eventId
+          })
+        });
+        
+        applicationId = response?.applicationId || response?.id;
       }
       
+      // TRACK THE ATTENDEE REGISTRATION
+      trackingService.trackAttendeeRegistration(
+        event,
+        user.userId,
+        applicationId,
+        'submitted',
+        {
+          has_survey: attendeeSurvey?.questions?.length > 0,
+          survey_questions_count: attendeeSurvey?.questions?.length || 0
+        }
+      );
+      
       setAttendeeSuccess(true);
-      // Refresh user applications
       setTimeout(() => {
         setRefreshApplications(prev => prev + 1);
         setShowAttendeeModal(false);
@@ -398,6 +403,15 @@ export default function EventDetails() {
     } catch (err) {
       console.error('Attendee submission error:', err);
       setError(err.message || 'Failed to submit attendee request. Please try again.');
+      
+      // TRACK FAILED REGISTRATION
+      trackingService.trackEvent('attendee_registration_failed', {
+        event_id: event.eventId,
+        event_title: event.title,
+        user_id: user.userId,
+        error: err.message,
+        timestamp: new Date().toISOString()
+      });
     } finally {
       setAttendeeLoading(false);
     }
